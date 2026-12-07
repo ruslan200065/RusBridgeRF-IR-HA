@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+.esphome/
+secrets.yaml
+*.local.json
+*.pyc

@@ -1,0 +1,16 @@
+# Optional migration fallback. Merge with the bridge YAML if you need the
+# old on-device TCL climate while server-side climate commands are learned.
+# Change the temperature sensor entity ID to your own.
+sensor:
+  - platform: homeassistant
+    id: room_temperature
+    entity_id: sensor.example_temperature
+
+climate:
+  - platform: tcl112
+    name: Air conditioner
+    transmitter_id: ir_tx
+    receiver_id: ir_rx
+    sensor: room_temperature
+    supports_cool: true
+    supports_heat: true

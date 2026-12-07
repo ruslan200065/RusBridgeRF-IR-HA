@@ -1,0 +1,19 @@
+{
+  "domain": "rusbridge",
+  "name": "RusBridge RF/IR",
+  "version": "0.1.0",
+  "config_flow": true,
+  "documentation": "https://github.com/ruslan200065/RusBridgeRF-IR-HA",
+  "issue_tracker": "https://github.com/ruslan200065/RusBridgeRF-IR-HA/issues",
+  "codeowners": [
+    "@ruslan200065"
+  ],
+  "dependencies": [
+    "esphome",
+    "infrared",
+    "radio_frequency"
+  ],
+  "iot_class": "local_push",
+  "integration_type": "hub",
+  "requirements": []
+}

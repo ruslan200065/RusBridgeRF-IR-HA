@@ -1,0 +1,286 @@
+# ESPHome 2026.11.2. TYWE3S / ESP8266, existing single-GDO0 board.
+substitutions:
+  node_name: pult-ac-esphome
+  friendly: RusBridge
+  rf_hz: "433920000"
+  bmw_inverted: "false"
+
+esphome:
+  name: ${node_name}
+  friendly_name: ${friendly}
+  min_version: 2026.11.2
+  includes:
+    - rf_fifo.h
+  on_boot:
+    priority: -100
+    then:
+      - lambda: 'id(ready) = true;'
+      - script.execute: restore_rx
+
+esp8266:
+  board: esp01_1m
+  toolchain: platformio
+
+logger:
+  level: INFO
+  baud_rate: 0
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: RusBridge Rescue
+    password: !secret pult_fallback_password
+
+captive_portal:
+
+ota:
+  - platform: esphome
+
+api:
+  id: ha_api
+  encryption:
+    key: !secret pult_api_encryption_key
+  actions:
+    - action: bridge_status
+      supports_response: only
+      then:
+        - api.respond:
+            data: !lambda |-
+              root["protocol"] = 1;
+              root["frequency"] = ${rf_hz};
+              root["radio_ok"] = id(ready) && !id(rf_chip).is_failed();
+              root["bmw_rx"] = rusbridge::receiver.active();
+              root["learning"] = id(learning);
+    - action: bridge_learn
+      variables:
+        seconds: int
+      then:
+        - if:
+            condition:
+              lambda: |-
+                return id(ready) && !id(rf_chip).is_failed() && seconds >= 1 &&
+                       seconds <= 60 && !id(rf_busy) && !id(learning) &&
+                       rusbridge::receiver.stop(id(rf_chip));
+            then:
+              - lambda: |-
+                  id(learning) = true;
+                  id(rf_chip).begin_rx();
+              - script.execute:
+                  id: learn_watchdog
+                  seconds: !lambda 'return seconds;'
+              - api.respond:
+                  success: true
+            else:
+              - api.respond:
+                  success: false
+                  error_message: "Radio busy or unavailable"
+    - action: bridge_restore
+      then:
+        - script.stop: learn_watchdog
+        - lambda: 'id(learning) = false;'
+        - script.execute: restore_rx
+        - api.respond:
+            success: !lambda 'return rusbridge::receiver.active();'
+            error_message: "Unable to restore receive profile"
+    - action: bridge_send_ir
+      variables:
+        timings: int[]
+        frequency: int
+        repeats: int
+        wait_ms: int
+      then:
+        - if:
+            condition:
+              lambda: |-
+                return frequency >= 20000 && frequency <= 60000 &&
+                       rusbridge::valid_raw(timings, repeats, wait_ms);
+            then:
+              - remote_transmitter.transmit_raw:
+                  transmitter_id: ir_tx
+                  code: !lambda 'return timings;'
+                  carrier_frequency: !lambda 'return frequency;'
+                  repeat:
+                    times: !lambda 'return repeats;'
+                    wait_time: !lambda 'return wait_ms * 1000;'
+              - api.respond:
+                  success: true
+            else:
+              - api.respond:
+                  success: false
+                  error_message: "Invalid IR waveform"
+    - action: bridge_send_rf
+      variables:
+        timings: int[]
+        repeats: int
+        wait_ms: int
+      then:
+        - if:
+            condition:
+              lambda: |-
+                return id(ready) && !id(rf_chip).is_failed() && !id(rf_busy) &&
+                       !id(learning) && rusbridge::valid_raw(timings, repeats, wait_ms) &&
+                       rusbridge::receiver.stop(id(rf_chip));
+            then:
+              - lambda: 'id(rf_busy) = true;'
+              - remote_transmitter.transmit_raw:
+                  transmitter_id: rf_tx
+                  code: !lambda 'return timings;'
+                  repeat:
+                    times: !lambda 'return repeats;'
+                    wait_time: !lambda 'return wait_ms * 1000;'
+              - api.respond:
+                  success: !lambda 'return rusbridge::receiver.active();'
+                  error_message: "Transmission completed but RX restore failed"
+            else:
+              - api.respond:
+                  success: false
+                  error_message: "Invalid RF waveform or radio unavailable"
+
+globals:
+  - id: ready
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: learning
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: rf_busy
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+
+spi:
+  clk_pin: GPIO14
+  miso_pin: GPIO12
+  mosi_pin: GPIO13
+
+cc1101:
+  id: rf_chip
+  cs_pin: GPIO2
+  gdo0_pin:
+    number: GPIO3
+    allow_other_uses: true
+  frequency: ${rf_hz}Hz
+  modulation_type: ASK/OOK
+  symbol_rate: 5000
+  filter_bandwidth: 203kHz
+  packet_mode: false
+  output_power: 10
+
+remote_transmitter:
+  - id: ir_tx
+    pin: GPIO4
+    carrier_duty_percent: 50%
+  - id: rf_tx
+    pin:
+      number: GPIO3
+      allow_other_uses: true
+    carrier_duty_percent: 100%
+    on_transmit:
+      - cc1101.begin_tx: rf_chip
+    on_complete:
+      - cc1101.begin_rx: rf_chip
+      - lambda: 'id(rf_busy) = false;'
+      - script.execute: restore_rx
+
+remote_receiver:
+  - id: ir_rx
+    pin:
+      number: GPIO5
+      inverted: true
+      mode:
+        input: true
+        pullup: true
+    tolerance: 45%
+    idle: 40ms
+    buffer_size: 2kb
+    dump: []
+  - id: rf_rx
+    pin:
+      number: GPIO3
+      allow_other_uses: true
+    filter: 250us
+    idle: 5ms
+    tolerance: 40%
+    buffer_size: 4kb
+    dump: []
+
+infrared:
+  - platform: ir_rf_proxy
+    name: IR Transmitter
+    remote_transmitter_id: ir_tx
+  - platform: ir_rf_proxy
+    name: IR Receiver
+    receiver_frequency: 38kHz
+    remote_receiver_id: ir_rx
+
+radio_frequency:
+  - platform: ir_rf_proxy
+    name: RF Receiver
+    frequency: ${rf_hz}Hz
+    remote_receiver_id: rf_rx
+
+# No unguarded RF transmitter proxy. The HA integration exposes the native
+# RF transmitter backed by bridge_send_rf, which checks radio state first.
+
+script:
+  - id: restore_rx
+    mode: single
+    then:
+      - lambda: |-
+          if (!id(ready) || id(rf_busy) || id(learning) || id(rf_chip).is_failed()) return;
+          if (!rusbridge::receiver.start(id(rf_chip), ${bmw_inverted}))
+            ESP_LOGW("rusbridge", "RX restore failed; retrying");
+  - id: learn_watchdog
+    mode: restart
+    parameters:
+      seconds: int
+    then:
+      - delay: !lambda 'return uint32_t(seconds) * 1000u;'
+      - lambda: 'id(learning) = false;'
+      - script.execute: restore_rx
+  - id: forward_frame
+    mode: single
+    parameters:
+      payload: string
+    then:
+      - homeassistant.event:
+          event: esphome.rusbridge_frame
+          data_template:
+            packet: "{{ payload }}"
+          variables:
+            payload: !lambda 'return payload;'
+
+interval:
+  - interval: 5ms
+    then:
+      - lambda: |-
+          if (!id(ready) || id(rf_busy) || id(learning) || id(rf_chip).is_failed()) return;
+          rusbridge::Payload frame{};
+          if (!rusbridge::receiver.poll(id(rf_chip), millis(), frame)) return;
+          if (!id(ha_api).is_connected()) return;
+          // Prefix prevents HA template conversion of all-digit strings to ints.
+          static constexpr char HEX[] = "0123456789abcdef";
+          char buf[34] = {'h'};
+          for (size_t i = 0; i < frame.size(); ++i) {
+            buf[1 + 2*i] = HEX[frame[i] >> 4];
+            buf[2 + 2*i] = HEX[frame[i] & 15];
+          }
+          id(forward_frame).execute(std::string(buf));
+  - interval: 1s
+    then:
+      - script.execute: restore_rx
+
+sensor:
+  - platform: wifi_signal
+    name: Wi-Fi RSSI
+    update_interval: 60s
+  - platform: template
+    name: Free heap
+    unit_of_measurement: B
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: 'return ESP.getFreeHeap();'
