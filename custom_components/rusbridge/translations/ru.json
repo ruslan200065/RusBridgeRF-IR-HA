@@ -1,0 +1,163 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Подключение RusBridge",
+        "data": {
+          "name": "Имя",
+          "node": "Имя ESPHome",
+          "ir_receiver": "ИК-приёмник",
+          "rf_receiver": "RF-приёмник",
+          "frequency": "Частота (Гц)",
+          "model": "Локальная модель BMW JSON (необязательно)"
+        }
+      }
+    },
+    "error": {
+      "invalid_node": "Неверное имя ESPHome",
+      "invalid_receivers": "Выберите приёмники одного ESPHome-устройства",
+      "cannot_connect": "Мост недоступен",
+      "incompatible": "Несовместимая прошивка или частота",
+      "invalid_model": "Неверный формат модели"
+    },
+    "abort": {
+      "already_configured": "Уже настроено"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Модель BMW",
+        "data": {
+          "model": "Содержимое локального JSON"
+        }
+      }
+    },
+    "error": {
+      "invalid_node": "Неверное имя ESPHome",
+      "invalid_receivers": "Выберите приёмники одного ESPHome-устройства",
+      "cannot_connect": "Мост недоступен",
+      "incompatible": "Несовместимая прошивка или частота",
+      "invalid_model": "Неверный формат модели"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "radio_mode": {
+        "name": "Режим радио",
+        "state": {
+          "offline": "Не в сети",
+          "error": "Ошибка",
+          "ook_learning": "Обучение OOK",
+          "ook_tx": "Передача OOK",
+          "fsk_rx": "Приём FSK",
+          "restoring": "Восстановление"
+        }
+      },
+      "operation": {
+        "name": "Текущая операция"
+      },
+      "command_count": {
+        "name": "Сохранено команд"
+      },
+      "last_error": {
+        "name": "Последняя ошибка"
+      },
+      "last_capture": {
+        "name": "Последний принятый сигнал"
+      },
+      "frame_count": {
+        "name": "Кадры FSK"
+      },
+      "recognized_count": {
+        "name": "Распознанные нажатия"
+      },
+      "last_button": {
+        "name": "Последняя кнопка ключа"
+      },
+      "frequency": {
+        "name": "Частота RF"
+      }
+    },
+    "binary_sensor": {
+      "online": {
+        "name": "Мост в сети"
+      },
+      "radio_ok": {
+        "name": "Радиомодуль исправен"
+      },
+      "model_loaded": {
+        "name": "Модель BMW загружена"
+      }
+    },
+    "text": {
+      "device": {
+        "name": "Имя устройства"
+      },
+      "command": {
+        "name": "Имя команды"
+      }
+    },
+    "select": {
+      "medium": {
+        "name": "Тип обучения",
+        "state": {
+          "ir": "IR",
+          "rf": "RF (OOK)"
+        }
+      },
+      "saved_command": {
+        "name": "Сохранённая команда"
+      }
+    },
+    "number": {
+      "timeout": {
+        "name": "Тайм-аут обучения"
+      },
+      "repeats": {
+        "name": "Повторы отправки"
+      }
+    },
+    "button": {
+      "learn": {
+        "name": "Начать обучение"
+      },
+      "cancel": {
+        "name": "Отменить обучение"
+      },
+      "send": {
+        "name": "Отправить выбранную команду"
+      },
+      "delete": {
+        "name": "Удалить выбранную команду"
+      },
+      "refresh": {
+        "name": "Обновить статус"
+      },
+      "restore": {
+        "name": "Восстановить режим приёма"
+      }
+    },
+    "event": {
+      "bmw": {
+        "name": "Кнопка BMW",
+        "state": {
+          "light": "Свет",
+          "unlock": "Открыть",
+          "lock": "Закрыть",
+          "trunk": "Багажник"
+        }
+      }
+    },
+    "remote": {
+      "remote": {
+        "name": "Библиотека пультов"
+      }
+    },
+    "radio_frequency": {
+      "rf_transmitter": {
+        "name": "RF передатчик"
+      }
+    }
+  }
+}

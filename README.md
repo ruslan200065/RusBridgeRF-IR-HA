@@ -31,10 +31,31 @@ ESPHome handles radio switching and pulse timing. Home Assistant stores named co
 
 CC1101 requires 3.3 V. GPIO2 must remain high during boot.
 
+## Learn a remote in Home Assistant (0.2.0)
+
+Open **Settings → Devices & services → RusBridge RF/IR → your RusBridge device**. The integration provides native Home Assistant controls:
+
+1. Enter **Device name** (e.g. TV) and **Command name** (e.g. Power).
+2. Choose **Learning medium**: IR or RF (OOK). Set **Learning timeout**.
+3. Press **Start learning**, then press the button on the physical household remote.
+4. Check **Current operation**, **Last capture**, **Last error**, and **Saved commands**.
+5. Select the saved command, set **Send repeats**, and press **Send selected command**.
+6. Use **Cancel learning** to abort or **Delete selected command** to remove a saved command.
+
+Commands are stored on Home Assistant, separately for each bridge. RF learning temporarily selects the OOK profile; the firmware restores its default receive profile after learning or timeout. IR learning does not require an RF mode change.
+
+For automations, the standard `remote.send_command` action can send a named command using its device and command names. The integration's **Configure** option accepts the local BMW model JSON without deleting the integration entry.
+
+### Diagnostics
+
+Bridge online, radio health, current radio mode, current operation, command count, last error, last capture, frame count, recognized key presses and model loaded are displayed separately. Native RF entities show the timestamp of the most recent action, not an online status. Unknown before first transmission is normal.
+
+**Migration from 0.1.0:** update the integration in HACS and restart HA. No firmware changes are required for these controls if the existing protocol-1 bridge is installed. Existing stored commands are retained. This is still a development preview: live HA and hardware tests remain pending.
+
 ## Scope
 
 IR and fixed-frequency OOK household remotes; optional passive BMW classification using a locally supplied model. No vehicle-key transmission or rolling-code replay. A single radio cannot receive two modulation profiles simultaneously. RF learning and sending temporarily interrupt the passive receiver. ESP32 support and arbitrary RF modulation are not yet implemented.
 
 ## Status
 
-Experimental 0.1.0. API compatibility, compilation and physical operation must be verified before production use.
+Experimental 0.2.0. API compatibility, compilation and physical operation must be verified before production use.

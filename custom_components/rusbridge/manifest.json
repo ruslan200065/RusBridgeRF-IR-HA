@@ -1,7 +1,7 @@
 {
   "domain": "rusbridge",
   "name": "RusBridge RF/IR",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "config_flow": true,
   "documentation": "https://github.com/ruslan200065/RusBridgeRF-IR-HA",
   "issue_tracker": "https://github.com/ruslan200065/RusBridgeRF-IR-HA/issues",

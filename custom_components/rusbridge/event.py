@@ -6,8 +6,7 @@ from homeassistant.helpers.entity import DeviceInfo
 from .const import DOMAIN, BUTTONS
 
 async def async_setup_entry(hass, entry, async_add_entities):
-    if entry.runtime_data.model is not None:
-        async_add_entities([KeyEvent(entry.runtime_data)])
+    async_add_entities([KeyEvent(entry.runtime_data)])
 
 class KeyEvent(EventEntity):
     _attr_has_entity_name = True

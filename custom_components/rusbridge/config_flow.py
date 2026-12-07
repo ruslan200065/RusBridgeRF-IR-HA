@@ -11,6 +11,10 @@ from .model import KeyModel
 class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
+    @staticmethod
+    def async_get_options_flow(config_entry):
+        return OptionsFlow()
+
     async def async_step_user(self, user_input=None):
         errors = {}
         if user_input is not None:
@@ -58,3 +62,21 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             vol.Optional("model", default=""): str,
         })
         return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
+
+
+class OptionsFlow(config_entries.OptionsFlow):
+    async def async_step_init(self, user_input=None):
+        errors = {}
+        if user_input is not None:
+            try:
+                raw = user_input.get("model", "").strip()
+                model = json.loads(raw) if raw else None
+                if model is not None:
+                    KeyModel.from_dict(model)
+                return self.async_create_entry(title="", data={"model": model})
+            except (TypeError, ValueError, KeyError):
+                errors["model"] = "invalid_model"
+        model = self.config_entry.options.get("model", self.config_entry.data.get("model"))
+        return self.async_show_form(step_id="init", errors=errors, data_schema=vol.Schema({
+            vol.Optional("model", default=json.dumps(model, ensure_ascii=False) if model else ""): str,
+        }))

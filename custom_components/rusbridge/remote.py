@@ -9,15 +9,20 @@ async def async_setup_entry(hass, entry, async_add_entities):
 
 class BridgeRemote(RemoteEntity):
     _attr_has_entity_name = True
-    _attr_name = "Remote"
+    _attr_translation_key = "remote"
     _attr_supported_features = RemoteEntityFeature.LEARN_COMMAND | RemoteEntityFeature.DELETE_COMMAND
     _attr_is_on = True
-    _attr_should_poll = True
+    _attr_should_poll = False
 
     def __init__(self, hub):
         self.hub = hub
         self._attr_unique_id = hub.entry.entry_id + "_remote"
         self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, hub.entry.entry_id)}, name=hub.entry.title, manufacturer="RusBridge")
+
+    async def async_added_to_hass(self):
+        await super().async_added_to_hass()
+        from homeassistant.helpers.dispatcher import async_dispatcher_connect
+        self.async_on_remove(async_dispatcher_connect(self.hass, self.hub.changed, self.async_write_ha_state))
 
     @property
     def available(self):

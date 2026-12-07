@@ -1,0 +1,163 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect RusBridge",
+        "data": {
+          "name": "Name",
+          "node": "ESPHome node",
+          "ir_receiver": "IR receiver",
+          "rf_receiver": "RF receiver",
+          "frequency": "Frequency (Hz)",
+          "model": "Local BMW model JSON (optional)"
+        }
+      }
+    },
+    "error": {
+      "invalid_node": "Invalid ESPHome node name",
+      "invalid_receivers": "Select receivers from the same ESPHome device",
+      "cannot_connect": "Bridge unavailable",
+      "incompatible": "Incompatible firmware or frequency",
+      "invalid_model": "Invalid model format"
+    },
+    "abort": {
+      "already_configured": "Already configured"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "BMW model",
+        "data": {
+          "model": "Local JSON contents"
+        }
+      }
+    },
+    "error": {
+      "invalid_node": "Invalid ESPHome node name",
+      "invalid_receivers": "Select receivers from the same ESPHome device",
+      "cannot_connect": "Bridge unavailable",
+      "incompatible": "Incompatible firmware or frequency",
+      "invalid_model": "Invalid model format"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "radio_mode": {
+        "name": "Radio mode",
+        "state": {
+          "offline": "Offline",
+          "error": "Error",
+          "ook_learning": "OOK learning",
+          "ook_tx": "OOK transmission",
+          "fsk_rx": "FSK receive",
+          "restoring": "Restoring"
+        }
+      },
+      "operation": {
+        "name": "Operation"
+      },
+      "command_count": {
+        "name": "Saved commands"
+      },
+      "last_error": {
+        "name": "Last error"
+      },
+      "last_capture": {
+        "name": "Last capture"
+      },
+      "frame_count": {
+        "name": "FSK frames"
+      },
+      "recognized_count": {
+        "name": "Recognized key presses"
+      },
+      "last_button": {
+        "name": "Last key button"
+      },
+      "frequency": {
+        "name": "RF frequency"
+      }
+    },
+    "binary_sensor": {
+      "online": {
+        "name": "Bridge online"
+      },
+      "radio_ok": {
+        "name": "Radio healthy"
+      },
+      "model_loaded": {
+        "name": "BMW model loaded"
+      }
+    },
+    "text": {
+      "device": {
+        "name": "Device name"
+      },
+      "command": {
+        "name": "Command name"
+      }
+    },
+    "select": {
+      "medium": {
+        "name": "Learning medium",
+        "state": {
+          "ir": "IR",
+          "rf": "RF (OOK)"
+        }
+      },
+      "saved_command": {
+        "name": "Saved command"
+      }
+    },
+    "number": {
+      "timeout": {
+        "name": "Learning timeout"
+      },
+      "repeats": {
+        "name": "Send repeats"
+      }
+    },
+    "button": {
+      "learn": {
+        "name": "Start learning"
+      },
+      "cancel": {
+        "name": "Cancel learning"
+      },
+      "send": {
+        "name": "Send selected command"
+      },
+      "delete": {
+        "name": "Delete selected command"
+      },
+      "refresh": {
+        "name": "Refresh status"
+      },
+      "restore": {
+        "name": "Restore receive mode"
+      }
+    },
+    "event": {
+      "bmw": {
+        "name": "BMW button",
+        "state": {
+          "light": "Light",
+          "unlock": "Unlock",
+          "lock": "Lock",
+          "trunk": "Trunk"
+        }
+      }
+    },
+    "remote": {
+      "remote": {
+        "name": "Remote library"
+      }
+    },
+    "radio_frequency": {
+      "rf_transmitter": {
+        "name": "RF transmitter"
+      }
+    }
+  }
+}
