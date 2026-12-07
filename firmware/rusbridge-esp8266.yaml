@@ -262,11 +262,11 @@ interval:
           if (!rusbridge::receiver.poll(id(rf_chip), millis(), frame)) return;
           if (!id(ha_api).is_connected()) return;
           // Prefix prevents HA template conversion of all-digit strings to ints.
-          static constexpr char HEX[] = "0123456789abcdef";
+          static constexpr char hex_digits[] = "0123456789abcdef";
           char buf[34] = {'h'};
           for (size_t i = 0; i < frame.size(); ++i) {
-            buf[1 + 2*i] = HEX[frame[i] >> 4];
-            buf[2 + 2*i] = HEX[frame[i] & 15];
+            buf[1 + 2*i] = hex_digits[frame[i] >> 4];
+            buf[2 + 2*i] = hex_digits[frame[i] & 15];
           }
           id(forward_frame).execute(std::string(buf));
   - interval: 1s
