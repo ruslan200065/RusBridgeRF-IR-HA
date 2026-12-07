@@ -62,7 +62,11 @@ class Hub:
             return
         try:
             raw = event.data["packet"]
-            if not isinstance(raw, str) or len(raw) != 32:
+            if not isinstance(raw, str):
+                return
+            if raw.startswith("h"):
+                raw = raw[1:]
+            if len(raw) != 32:
                 return
             result = self.model.decode(bytes.fromhex(raw))
         except (KeyError, TypeError, ValueError):
